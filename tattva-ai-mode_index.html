@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tattva — Biodiversity, Microorganism &amp; Bioinformatics Explorer</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet Maps -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="antialiased selection:bg-emerald-400/30 selection:text-emerald-100">
+
+  <!-- 3D Perspective Floor Grid -->
+  <div class="scene-grid-3d" aria-hidden="true"></div>
+
+  <!-- Floating 3D Botanical Leaves Across Depth Planes -->
+  <div class="floating-leaves-layer" aria-hidden="true">
+    <svg class="leaf-float-3d leaf-drift-a top-28 left-[5%] w-14 h-14 text-emerald-400/20" viewBox="0 0 64 64" fill="currentColor">
+      <path d="M54 10C28 10 12 24 10 54c30-2 44-18 44-44zM18 46c7-11 16-20 28-27-10 9-18 17-24 28l-4-1z"/>
+    </svg>
+    <svg class="leaf-float-3d leaf-drift-b top-44 right-[7%] w-16 h-16 text-emerald-300/20" style="animation-delay:-2.5s;" viewBox="0 0 64 64" fill="currentColor">
+      <path d="M54 10C28 10 12 24 10 54c30-2 44-18 44-44zM18 46c7-11 16-20 28-27-10 9-18 17-24 28l-4-1z"/>
+    </svg>
+    <svg class="leaf-float-3d leaf-drift-b top-[52%] left-[4%] w-12 h-12 text-teal-300/20" style="animation-delay:-5s;" viewBox="0 0 64 64" fill="currentColor">
+      <path d="M54 10C28 10 12 24 10 54c30-2 44-18 44-44zM18 46c7-11 16-20 28-27-10 9-18 17-24 28l-4-1z"/>
+    </svg>
+    <svg class="leaf-float-3d leaf-drift-a top-[60%] right-[5%] w-14 h-14 text-emerald-400/20" style="animation-delay:-7s;" viewBox="0 0 64 64" fill="currentColor">
+      <path d="M54 10C28 10 12 24 10 54c30-2 44-18 44-44zM18 46c7-11 16-20 28-27-10 9-18 17-24 28l-4-1z"/>
+    </svg>
+    <svg class="leaf-float-3d leaf-drift-a bottom-24 left-[18%] w-11 h-11 text-emerald-300/15" style="animation-delay:-3.8s;" viewBox="0 0 64 64" fill="currentColor">
+      <path d="M54 10C28 10 12 24 10 54c30-2 44-18 44-44zM18 46c7-11 16-20 28-27-10 9-18 17-24 28l-4-1z"/>
+    </svg>
+    <svg class="leaf-float-3d leaf-drift-b bottom-28 right-[20%] w-12 h-12 text-teal-400/15" style="animation-delay:-6.2s;" viewBox="0 0 64 64" fill="currentColor">
+      <path d="M54 10C28 10 12 24 10 54c30-2 44-18 44-44zM18 46c7-11 16-20 28-27-10 9-18 17-24 28l-4-1z"/>
+    </svg>
+  </div>
+
+
+  <!-- Ambient Floating Leaves -->
+  <svg class="bg-leaf top-24 left-8 w-24 h-24 text-emerald-400" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+    <path d="M54 10C28 10 12 24 10 54c30-2 44-18 44-44zM18 46c7-11 16-20 28-27-10 9-18 17-24 28l-4-1z"/>
+  </svg>
+  <svg class="bg-leaf bottom-20 right-10 w-28 h-28 text-teal-300" style="animation-delay: -4s;" viewBox="0 0 64 64" fill="currentColor" aria-hidden="true">
+    <path d="M54 10C28 10 12 24 10 54c30-2 44-18 44-44zM18 46c7-11 16-20 28-27-10 9-18 17-24 28l-4-1z"/>
+  </svg>
+
+  <!-- FLOATING GLASSMORPHIC CAPSULE NAVBAR (Zero Google / Gemini Icons) -->
+  <header class="sticky top-4 z-40 px-3 sm:px-4">
+    <nav class="nav-capsule-3d max-w-7xl mx-auto rounded-full px-3.5 sm:px-5 py-2 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <button onclick="switchView('discover')" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25 group-hover:scale-105 transition">
+          <svg class="w-5 h-5 text-emerald-950" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8Z"/>
+          </svg>
+        </div>
+        <span class="font-display font-extrabold text-xl tracking-tight text-emerald-50">Tattva</span>
+      </button>
+
+      <!-- Desktop Center Nav Pills -->
+      <div class="hidden lg:flex items-center gap-1 bg-emerald-950/75 p-1 rounded-full border border-emerald-500/15">
+        <button id="nav-discover" onclick="switchView('discover'); setMode('search')" class="px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold transition">Discover</button>
+        <button id="nav-ai" onclick="switchView('discover'); setMode('ai')" class="px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold transition">AI Mode</button>
+        <button id="nav-photo" onclick="switchView('photo')" class="px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold transition">Photo ID</button>
+        <button id="nav-news" onclick="switchView('news')" class="px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold transition">Daily News</button>
+        <button id="nav-microbes" onclick="switchView('microbes')" class="px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold transition">Microbes</button>
+        <button id="nav-about" onclick="switchView('about')" class="px-3.5 py-1.5 rounded-full text-xs xl:text-sm font-semibold transition">About</button>
+      </div>
+
+      <!-- Right Utility Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button onclick="openCompareModal()" title="Compare Two Species" class="px-3 py-2 rounded-full bg-emerald-950/85 hover:bg-emerald-900 border border-emerald-500/20 text-xs font-semibold text-emerald-200 transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0-4-4m4 4-4 4M16 17H4m0 0 4 4m-4-4 4-4"/>
+          </svg>
+          <span class="hidden sm:inline">Compare</span>
+        </button>
+
+        <button id="audio-btn" onclick="toggleForestAudio()" title="Ambient Forest Soundscape" class="w-9 h-9 rounded-full bg-emerald-950/85 hover:bg-emerald-900 border border-emerald-500/20 text-emerald-200 flex items-center justify-center transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5 6 9H2v6h4l5 4V5Zm4.5 3.5a5 5 0 0 1 0 7m3-10a9 9 0 0 1 0 13"/>
+          </svg>
+        </button>
+
+        <button onclick="toggleNotebook(true)" class="btn-3d px-3 sm:px-3.5 py-2 rounded-full text-xs flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5Z"/>
+          </svg>
+          <span class="hidden sm:inline">Notebook</span>
+          <span id="notebook-count" class="px-1.5 py-0.5 text-[11px] rounded-full bg-emerald-950 text-emerald-300 font-bold">0</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Mobile / Tablet Sub-Nav -->
+    <div class="flex lg:hidden flex-wrap justify-center gap-1.5 mt-2">
+      <button onclick="switchView('discover'); setMode('search')" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/90 border border-emerald-500/25 text-emerald-200">Discover</button>
+      <button onclick="switchView('discover'); setMode('ai')" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-950/90 border border-indigo-400/35 text-indigo-200">AI Mode</button>
+      <button onclick="switchView('photo')" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/90 border border-emerald-500/25 text-emerald-200">Photo ID</button>
+      <button onclick="switchView('news')" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/90 border border-emerald-500/25 text-emerald-200">Daily News</button>
+      <button onclick="switchView('microbes')" class="px-3 py-1 rounded-full text-xs font-semibold bg-sky-950/90 border border-sky-400/30 text-sky-200">Microbes</button>
+      <button onclick="switchView('about')" class="px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/90 border border-emerald-500/25 text-emerald-200">About</button>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 1: DISCOVER — STRUCTURED 3D FRONT PAGE                             -->
+  <!-- ======================================================================= -->
+  <main id="view-discover" class="relative z-10 max-w-6xl mx-auto px-4 pt-7 pb-20">
+
+    <!-- STEP 1: 3D COMMAND HERO & DIRECT ORGANISM SEARCH -->
+    <section class="card-3d rounded-3xl p-6 sm:p-9 mb-8">
+      <div class="text-center max-w-3xl mx-auto">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full well-3d text-emerald-300 text-xs font-semibold mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          Step 1 · Direct Species Search &amp; Live AI Mode
+        </div>
+        <h1 class="title-3d text-4xl sm:text-6xl font-black mb-3">Explore Living Nature</h1>
+        <p class="text-emerald-100/75 text-sm sm:text-base max-w-2xl mx-auto mb-6">
+          Search any animal, plant, fungus, or microorganism for a direct <strong>GBIF &amp; NCBI</strong> profile with <strong>organism sounds</strong>—or toggle <strong>AI Mode</strong> for synthesized answers &amp; latest discoveries.
+        </p>
+
+        <!-- 3D Glowing Search Bar + Right Sidebar Photo Feature -->
+        <div class="max-w-4xl mx-auto mb-5 relative text-left">
+          <div class="search-row-3d">
+            <div class="glow-search-shell flex-1 flex items-center">
+              <form id="search-form" class="glow-search-inner w-full flex items-center gap-2 px-3 sm:px-4 py-2">
+                <div class="w-9 h-9 rounded-full bg-emerald-500/15 border border-emerald-400/25 flex items-center justify-center shrink-0 text-emerald-300">
+                  <svg id="search-mode-icon" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="7" />
+                    <path stroke-linecap="round" d="m20 20-3.5-3.5" />
+                  </svg>
+                </div>
+
+                <input
+                  id="search-input"
+                  type="text"
+                  autocomplete="off"
+                  placeholder="Search any species (e.g. Tiger, Nightingale, Ginkgo biloba, E. coli)..."
+                  class="w-full bg-transparent text-emerald-50 placeholder-emerald-200/45 text-sm sm:text-base focus:outline-none py-1.5"
+                />
+
+                <button id="clear-btn" type="button" onclick="clearSearch()" class="hidden text-emerald-300/60 hover:text-emerald-200 p-1" title="Clear">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18 18 6M6 6l12 12"/>
+                  </svg>
+                </button>
+
+                <button id="ai-mode-pill" type="button" onclick="toggleMode()" class="btn-ai-mode shrink-0 px-3 sm:px-3.5 py-2 rounded-full text-xs sm:text-sm font-bold flex items-center gap-1.5" title="Switch between Direct Search and AI Mode">
+                  <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4-2.1 2.1M7.7 16.3l-2.1 2.1m0-12.8 2.1 2.1m8.6 8.6 2.1 2.1"/>
+                  </svg>
+                  <span class="hidden sm:inline">AI Mode</span>
+                </button>
+                <button type="submit" class="btn-3d shrink-0 px-5 py-2 rounded-full text-xs sm:text-sm">Search</button>
+              </form>
+            </div>
+
+            <!-- Right Sidebar Photo Feature -->
+            <aside class="photo-sidebar-3d rounded-2xl md:rounded-full px-4 py-2.5 flex items-center justify-between md:justify-start gap-3 shrink-0">
+              <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-full bg-emerald-400/20 border border-emerald-300/35 text-emerald-200 flex items-center justify-center shrink-0">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Z"/>
+                    <circle cx="12" cy="12.5" r="3.2"/>
+                  </svg>
+                </div>
+                <div class="leading-tight">
+                  <div class="text-xs font-extrabold text-white">Photo ID</div>
+                  <div class="text-[10px] text-emerald-200/75">Snap or upload</div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="openSearchSidebarCamera()" class="px-2.5 py-1.5 rounded-full text-[11px] font-bold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-emerald-100 transition">Camera</button>
+                <button type="button" onclick="openSearchSidebarUpload()" class="btn-3d px-2.5 py-1.5 rounded-full text-[11px]">Upload</button>
+              </div>
+            </aside>
+          </div>
+
+          <!-- Rank-Free Autocomplete Dropdown -->
+          <div id="autocomplete-box" class="hidden absolute left-0 right-0 mt-2 rounded-2xl bg-[#0c1f19]/98 backdrop-blur-xl border border-emerald-400/25 shadow-2xl overflow-hidden z-30"></div>
+        </div>
+
+        <!-- Quick Test Chips -->
+        <div id="quick-chips" class="flex flex-wrap items-center justify-center gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300/65 mr-1">Quick Try:</span>
+          <button onclick="runQuery('Panthera tigris')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/25 text-emerald-200 transition">Tiger (Animal)</button>
+          <button onclick="runQuery('Luscinia megarhynchos')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/25 text-emerald-200 transition">Nightingale (Voice)</button>
+          <button onclick="runQuery('Ginkgo biloba')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-500/25 text-emerald-200 transition">Ginkgo biloba (Plant)</button>
+          <button onclick="runQuery('Escherichia coli')" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-sky-950/80 hover:bg-sky-900 border border-sky-400/30 text-sky-200 transition">E. coli (Microbe)</button>
+          <button onclick="surpriseMe()" class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/35 text-amber-200 transition">Random Species</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI MODE WORKSPACE (Live Database + Latest Papers + Gemini Search Grounding) -->
+    <section id="ai-mode-section" class="hidden max-w-5xl mx-auto mb-10">
+      <div class="card-3d rounded-3xl p-5 sm:p-7 mb-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-emerald-500/15">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-500 via-purple-500 to-emerald-400 flex items-center justify-center shadow-lg">
+              <svg class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3M3 12h3m12 0h3m-2.6-6.4-2.1 2.1M7.7 16.3l-2.1 2.1m0-12.8 2.1 2.1m8.6 8.6 2.1 2.1"/>
+              </svg>
+            </div>
+            <div>
+              <h2 class="font-display text-lg sm:text-xl font-bold text-white flex flex-wrap items-center gap-2">
+                Tattva AI Mode
+                <span id="ai-engine-badge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/30">Live Bio + Latest Feed</span>
+              </h2>
+              <p class="text-xs text-emerald-200/65">Combines GBIF, iNaturalist, NCBI, UniProt &amp; Europe PMC latest papers—plus Gemini API &amp; Google Search grounding when configured.</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold well-3d text-emerald-200 cursor-pointer" title="Enable Google Search grounding on Gemini API calls for fresh web updates">
+              <input id="ai-search-grounding-toggle" type="checkbox" checked class="accent-emerald-400 rounded" />
+              <span>Latest Web Search</span>
+            </label>
+            <button type="button" onclick="openAiSettings()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-400/25 text-emerald-200 transition">API Key</button>
+            <button type="button" onclick="clearAiThread()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/90 hover:bg-emerald-900 border border-emerald-400/20 text-emerald-200/80 transition">Clear</button>
+          </div>
+        </div>
+
+        <div id="ai-starter-prompts" class="pt-4">
+          <p class="text-xs uppercase tracking-wider text-emerald-300/65 font-bold mb-2.5">Ask About Organisms &amp; Latest Discoveries</p>
+          <div class="grid sm:grid-cols-2 gap-2.5">
+            <button type="button" onclick="askAi('Latest discoveries and genome facts about Escherichia coli')" class="text-left p-3.5 rounded-2xl well-3d hover:border-emerald-400/40 text-xs sm:text-sm text-emerald-100 transition">"Latest discoveries and genome facts about Escherichia coli"</button>
+            <button type="button" onclick="askAi('Is Tiger an animal or plant and what is its latest conservation status?')" class="text-left p-3.5 rounded-2xl well-3d hover:border-emerald-400/40 text-xs sm:text-sm text-emerald-100 transition">"Is Tiger an animal or plant and what is its latest conservation status?"</button>
+            <button type="button" onclick="askAi('Recent research updates on Ginkgo biloba')" class="text-left p-3.5 rounded-2xl well-3d hover:border-emerald-400/40 text-xs sm:text-sm text-emerald-100 transition">"Recent research updates on Ginkgo biloba"</button>
+            <button type="button" onclick="askAi('Compare Panthera tigris vs Panthera leo')" class="text-left p-3.5 rounded-2xl well-3d hover:border-emerald-400/40 text-xs sm:text-sm text-emerald-100 transition">"Compare Panthera tigris vs Panthera leo"</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="ai-feed" class="space-y-5"></div>
+    </section>
+
+    <!-- DIRECT RANK-FREE SEARCH RESULTS -->
+    <section id="search-results-section" class="max-w-6xl mx-auto">
+      <div id="loader" class="hidden text-center py-14">
+        <div class="w-12 h-12 rounded-full border-4 border-emerald-500/20 border-t-emerald-400 animate-spin mx-auto mb-3"></div>
+        <p class="text-emerald-200/80 text-sm font-medium">Querying GBIF, iNaturalist, NCBI Entrez, Bioacoustics &amp; Wikipedia...</p>
+      </div>
+
+      <div id="spotlight-container"></div>
+      <div id="alternatives-container" class="mt-6"></div>
+
+      <!-- STRUCTURED 3D FRONT PAGE (4 Clear Sections) -->
+      <div id="initial-showcase" class="space-y-9">
+
+        <!-- SECTION 1: BROWSE BY KINGDOM (Animals · Plants · Microorganisms) -->
+        <section>
+          <div class="section-header-3d mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-400/15 text-emerald-300 font-mono text-xs font-bold">01</span>
+              <h2 class="font-display text-base sm:text-lg font-extrabold text-white">Browse by Living Kingdom</h2>
+            </div>
+            <span class="hidden sm:inline text-xs text-emerald-200/60">Three core domains of life</span>
+          </div>
+
+          <div class="grid md:grid-cols-3 gap-5">
+            <!-- Kingdom 1: Animals -->
+            <div class="card-3d tilt-card rounded-3xl p-5 flex flex-col justify-between">
+              <div class="pop-3d">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/35">Kingdom Animalia</span>
+                  <span class="text-[11px] text-emerald-300/75 font-semibold">GBIF + Voice Audio</span>
+                </div>
+                <h3 class="font-display text-2xl font-black text-white mb-1.5">Animals &amp; Wildlife</h3>
+                <p class="text-xs text-emerald-100/75 leading-relaxed mb-4">
+                  Explore mammals, birds, reptiles, amphibians, and marine fauna with live occurrence maps and wild vocalizations.
+                </p>
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                  <button onclick="runQuery('Panthera tigris')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold well-3d text-emerald-200 hover:border-emerald-400/40">Tiger</button>
+                  <button onclick="runQuery('Luscinia megarhynchos')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold well-3d text-emerald-200 hover:border-emerald-400/40">Nightingale</button>
+                  <button onclick="runQuery('Ophiophagus hannah')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold well-3d text-emerald-200 hover:border-emerald-400/40">King Cobra</button>
+                </div>
+              </div>
+              <button onclick="runQuery('Panthera tigris')" class="btn-3d w-full py-2.5 rounded-2xl text-xs">Explore Animals &rarr;</button>
+            </div>
+
+            <!-- Kingdom 2: Plants -->
+            <div class="card-3d tilt-card rounded-3xl p-5 flex flex-col justify-between">
+              <div class="pop-3d">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-amber-400/15 text-amber-200 border border-amber-400/35">Kingdom Plantae</span>
+                  <span class="text-[11px] text-amber-300/80 font-semibold">GBIF Botanical</span>
+                </div>
+                <h3 class="font-display text-2xl font-black text-white mb-1.5">Plants &amp; Flora</h3>
+                <p class="text-xs text-emerald-100/75 leading-relaxed mb-4">
+                  Inspect flowering plants, medicinal herbs, trees, and ancient gymnosperms with verified botanical records.
+                </p>
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                  <button onclick="runQuery('Ginkgo biloba')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold well-3d text-amber-200 hover:border-amber-400/40">Ginkgo biloba</button>
+                  <button onclick="runQuery('Mangifera indica')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold well-3d text-amber-200 hover:border-amber-400/40">Mango</button>
+                  <button onclick="runQuery('Mimosa pudica')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold well-3d text-amber-200 hover:border-amber-400/40">Touch-Me-Not</button>
+                </div>
+              </div>
+              <button onclick="runQuery('Ginkgo biloba')" class="btn-3d w-full py-2.5 rounded-2xl text-xs">Explore Plants &rarr;</button>
+            </div>
+
+            <!-- Kingdom 3: Microorganisms -->
+            <div class="card-3d tilt-card rounded-3xl p-5 flex flex-col justify-between">
+              <div class="pop-3d">
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-3 py-1 rounded-full text-xs font-bold bg-sky-500/20 text-sky-200 border border-sky-400/35">Microorganisms</span>
+                  <span class="text-[11px] text-sky-300/80 font-semibold">NCBI + UniProt</span>
+                </div>
+                <h3 class="font-display text-2xl font-black text-white mb-1.5">Microbe &amp; Genome Hub</h3>
+                <p class="text-xs text-emerald-100/75 leading-relaxed mb-4">
+                  Analyze bacteria, archaea, viruses, and yeasts with live genome size (Mb), GC%, and UniProt proteomes.
+                </p>
+                <div class="flex flex-wrap gap-1.5 mb-4">
+                  <button onclick="switchView('microbes'); inspectMicrobe('Escherichia coli', '562')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold well-3d text-sky-200 hover:border-sky-400/40">E. coli</button>
+                  <button onclick="switchView('microbes'); inspectMicrobe('Thermus aquaticus', '271')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold well-3d text-sky-200 hover:border-sky-400/40">T. aquaticus</button>
+                  <button onclick="switchView('microbes'); inspectMicrobe('Saccharomyces cerevisiae', '4932')" class="px-2.5 py-1 rounded-full text-[11px] font-semibold well-3d text-sky-200 hover:border-sky-400/40">Yeast</button>
+                </div>
+              </div>
+              <button onclick="switchView('microbes')" class="btn-3d w-full py-2.5 rounded-2xl text-xs">Open Microbe Hub &rarr;</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: INTERACTIVE 3D TOOLS -->
+        <section>
+          <div class="section-header-3d mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-400/15 text-emerald-300 font-mono text-xs font-bold">02</span>
+              <h2 class="font-display text-base sm:text-lg font-extrabold text-white">Interactive Field &amp; Lab Tools</h2>
+            </div>
+            <span class="hidden sm:inline text-xs text-emerald-200/60">Identify · Compare · Save</span>
+          </div>
+
+          <div class="grid sm:grid-cols-3 gap-5">
+            <div onclick="switchView('photo')" class="card-3d tilt-card cursor-pointer rounded-3xl p-5 flex flex-col justify-between">
+              <div class="pop-3d">
+                <div class="w-11 h-11 rounded-2xl well-3d text-emerald-300 flex items-center justify-center mb-3">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Z"/>
+                    <circle cx="12" cy="12.5" r="3.2"/>
+                  </svg>
+                </div>
+                <h3 class="font-display text-lg font-bold text-white">Photo Species ID</h3>
+                <p class="text-xs text-emerald-100/75 mt-1 leading-relaxed">Take a live camera photo or upload an unknown specimen for instant identification.</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-emerald-500/15 text-xs font-bold text-emerald-300">Launch Camera Scanner &rarr;</div>
+            </div>
+
+            <div onclick="openCompareModal()" class="card-3d tilt-card cursor-pointer rounded-3xl p-5 flex flex-col justify-between">
+              <div class="pop-3d">
+                <div class="w-11 h-11 rounded-2xl well-3d text-purple-300 flex items-center justify-center mb-3">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0-4-4m4 4-4 4M16 17H4m0 0 4 4m-4-4 4-4"/>
+                  </svg>
+                </div>
+                <h3 class="font-display text-lg font-bold text-white">Side-by-Side Compare</h3>
+                <p class="text-xs text-emerald-100/75 mt-1 leading-relaxed">Compare any two species for global sightings, conservation status, and NCBI TaxIDs.</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-emerald-500/15 text-xs font-bold text-purple-300">Open Comparison Matrix &rarr;</div>
+            </div>
+
+            <div onclick="toggleNotebook(true)" class="card-3d tilt-card cursor-pointer rounded-3xl p-5 flex flex-col justify-between">
+              <div class="pop-3d">
+                <div class="w-11 h-11 rounded-2xl well-3d text-amber-300 flex items-center justify-center mb-3">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16l-7-3.5L5 21V5Z"/>
+                  </svg>
+                </div>
+                <h3 class="font-display text-lg font-bold text-white">Field Notebook</h3>
+                <p class="text-xs text-emerald-100/75 mt-1 leading-relaxed">Bookmark organisms, write study notes, and export your collection as Markdown.</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-emerald-500/15 text-xs font-bold text-amber-300">Open Saved Notebook &rarr;</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: LIVE DAILY SCIENCE DISCOVERIES -->
+        <section>
+          <div class="section-header-3d mb-4">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-400/15 text-emerald-300 font-mono text-xs font-bold">03</span>
+              <h2 class="font-display text-base sm:text-lg font-extrabold text-white">Daily Biological Discoveries</h2>
+            </div>
+            <button onclick="switchView('news')" class="px-3.5 py-1 rounded-full text-xs font-bold bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/30 text-emerald-200 transition">View All News &rarr;</button>
+          </div>
+          <div id="home-news-preview" class="grid sm:grid-cols-3 gap-4">
+            <div class="card-3d rounded-2xl p-4 text-xs text-emerald-200/60">Loading today's biological discoveries...</div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: CONNECTED DATABASES & CREATOR / CONCEPT FOOTER STRIP -->
+        <section class="space-y-4">
+          <div class="section-header-3d">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-lg bg-emerald-400/15 text-emerald-300 font-mono text-xs font-bold">04</span>
+              <h2 class="font-display text-base sm:text-lg font-extrabold text-white">Connected Databases &amp; Project Vision</h2>
+            </div>
+            <button onclick="switchView('about')" class="text-xs font-bold text-emerald-300 hover:underline">About &amp; Support &rarr;</button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            <div onclick="runQuery('Panthera tigris')" class="card-3d cursor-pointer rounded-2xl p-3.5 text-center">
+              <div class="text-xs font-extrabold text-emerald-300">GBIF</div>
+              <div class="text-[11px] text-emerald-100/70 mt-0.5">Animals &amp; Plants</div>
+            </div>
+            <div onclick="runQuery('Luscinia megarhynchos')" class="card-3d cursor-pointer rounded-2xl p-3.5 text-center">
+              <div class="text-xs font-extrabold text-teal-300">iNaturalist</div>
+              <div class="text-[11px] text-emerald-100/70 mt-0.5">Sightings &amp; Audio</div>
+            </div>
+            <div onclick="switchView('microbes')" class="card-3d cursor-pointer rounded-2xl p-3.5 text-center">
+              <div class="text-xs font-extrabold text-sky-300">NCBI Entrez</div>
+              <div class="text-[11px] text-emerald-100/70 mt-0.5">Genomes &amp; DNA</div>
+            </div>
+            <div onclick="switchView('microbes')" class="card-3d cursor-pointer rounded-2xl p-3.5 text-center">
+              <div class="text-xs font-extrabold text-indigo-300">UniProt</div>
+              <div class="text-[11px] text-emerald-100/70 mt-0.5">Proteomes</div>
+            </div>
+            <div onclick="switchView('news')" class="card-3d cursor-pointer rounded-2xl p-3.5 text-center">
+              <div class="text-xs font-extrabold text-amber-300">Europe PMC</div>
+              <div class="text-[11px] text-emerald-100/70 mt-0.5">Daily Papers</div>
+            </div>
+            <div onclick="runQuery('Ginkgo biloba')" class="card-3d cursor-pointer rounded-2xl p-3.5 text-center">
+              <div class="text-xs font-extrabold text-emerald-200">Wikipedia</div>
+              <div class="text-[11px] text-emerald-100/70 mt-0.5">Bio Summaries</div>
+            </div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-4">
+            <div onclick="switchView('about')" class="card-3d cursor-pointer rounded-3xl p-5 flex items-center justify-between gap-4">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Built By</span>
+                <h3 class="font-display text-lg font-bold text-white mt-0.5">Sanketh Poojary</h3>
+                <p class="text-xs text-emerald-100/75 mt-1">B.Sc. Microbiology, Biochemistry &amp; Botany · Bioinformatics Explorer (<span class="text-emerald-300">sanketh.tech</span>)</p>
+              </div>
+              <span class="text-emerald-300 font-bold text-sm shrink-0">Profile &rarr;</span>
+            </div>
+
+            <div onclick="switchView('about')" class="card-3d cursor-pointer rounded-3xl p-5 flex items-center justify-between gap-4 border-amber-400/25">
+              <div>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300">Future Idea</span>
+                <h3 class="font-display text-lg font-bold text-white mt-0.5">Smart Sense Sticker</h3>
+                <p class="text-xs text-emerald-100/75 mt-1">Upcoming fruit freshness &amp; early spoilage sensor concept — learn more &amp; support the idea.</p>
+              </div>
+              <span class="text-amber-300 font-bold text-sm shrink-0">Support &rarr;</span>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 2: PHOTO ID (SNAP & IDENTIFY)                                      -->
+  <!-- ======================================================================= -->
+  <main id="view-photo" class="hidden relative z-10 max-w-5xl mx-auto px-4 pt-9 pb-20">
+    <section class="text-center max-w-2xl mx-auto mb-7">
+      <span class="inline-block px-3 py-1 rounded-full bg-emerald-400/15 text-emerald-300 text-xs font-bold mb-3">Photo Species Scanner</span>
+      <h1 class="title-3d text-3xl sm:text-5xl font-black mb-2">Snap &amp; Identify Any Species</h1>
+      <p class="text-sm text-emerald-100/75">
+        Take a live photo or upload an image of an unknown plant, animal, insect, or mushroom. Uses <strong>Gemini 3.8 Flash Vision</strong> (when key is set) or automatic browser-side <strong>MobileNet AI</strong>, enriched with live NCBI &amp; iNaturalist data.
+      </p>
+    </section>
+
+    <div class="card-3d rounded-3xl p-5 sm:p-7 mb-6">
+      <div class="grid md:grid-cols-2 gap-6 items-start">
+        <!-- Left: Camera / Drop Zone -->
+        <div>
+          <div id="photo-dropzone" onclick="document.getElementById('photo-file-input').click()" class="cursor-pointer rounded-2xl border-2 border-dashed border-emerald-400/35 hover:border-emerald-300 bg-emerald-950/50 p-6 text-center transition flex flex-col items-center justify-center min-h-[250px] relative overflow-hidden">
+            <img id="photo-preview-img" class="hidden w-full max-h-72 object-contain rounded-xl" alt="Captured specimen preview" />
+            <video id="camera-video" class="hidden w-full max-h-72 object-cover rounded-xl" autoplay playsinline muted></video>
+            <div id="photo-placeholder" class="flex flex-col items-center">
+              <div class="w-14 h-14 rounded-2xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center text-emerald-300 mb-3">
+                <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8Z"/>
+                  <circle cx="12" cy="12.5" r="3.2"/>
+                </svg>
+              </div>
+              <p class="font-display font-bold text-white text-base">Drop a photo or click to upload</p>
+              <p class="text-xs text-emerald-200/60 mt-1">Supports JPG, PNG, WebP — automatically resized for fast ID</p>
+            </div>
+          </div>
+
+          <input id="photo-file-input" type="file" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)" />
+          <input id="photo-mobile-capture" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoUpload(event)" />
+
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button id="start-cam-btn" onclick="startLiveCamera()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-emerald-950 hover:bg-emerald-900 border border-emerald-400/30 text-emerald-200 transition">Open Live Camera</button>
+            <button id="snap-cam-btn" onclick="captureCameraFrame()" class="hidden btn-3d px-4 py-2 rounded-full text-xs">Capture Photo</button>
+            <button id="flip-cam-btn" onclick="flipCamera()" class="hidden px-3.5 py-2 rounded-full text-xs font-bold bg-emerald-950 hover:bg-emerald-900 border border-emerald-400/25 text-emerald-200">Flip Camera</button>
+            <button id="stop-cam-btn" onclick="stopLiveCamera()" class="hidden px-3.5 py-2 rounded-full text-xs font-bold bg-rose-950/70 border border-rose-400/30 text-rose-200">Close Camera</button>
+            <button onclick="document.getElementById('photo-mobile-capture').click()" class="px-3.5 py-2 rounded-full text-xs font-bold bg-emerald-950 hover:bg-emerald-900 border border-emerald-400/25 text-emerald-200 transition">Mobile Camera</button>
+          </div>
+        </div>
+
+        <!-- Right: Hint & Identify Controls -->
+        <div class="flex flex-col justify-between h-full">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-emerald-300">Vision Engine</span>
+              <span id="vision-engine-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-400/30">Auto (Gemini Vision / MobileNet)</span>
+            </div>
+
+            <label class="block text-xs font-semibold text-emerald-200/80 mb-1.5">Optional Context Hint (habitat, region, size)</label>
+            <input id="photo-hint-input" type="text" placeholder="e.g. Found on tree bark in Western Ghats, India" class="w-full px-4 py-2.5 rounded-xl bg-emerald-950/90 border border-emerald-500/25 text-sm text-white placeholder-emerald-200/40 focus:outline-none focus:border-emerald-400 mb-4" />
+
+            <div class="p-3.5 rounded-2xl bg-emerald-950/60 border border-emerald-500/15 text-xs text-emerald-200/75 space-y-1.5 mb-5">
+              <p><strong class="text-emerald-200">Tip for best accuracy:</strong> Fill the frame with the organism (leaf, flower, bird, insect, or mushroom) in clear natural light.</p>
+              <p>Runs automatically in your browser with zero setup using <strong>MobileNet Vision AI</strong>, or optionally enable <strong>Gemini 3.8 Flash Vision</strong> below for binomial species ID.</p>
+            </div>
+
+            <details class="mb-4 rounded-2xl bg-emerald-950/50 border border-emerald-500/20 px-3.5 py-2.5 text-xs">
+              <summary class="cursor-pointer font-semibold text-emerald-300 select-none">Optional: Connect Gemini Vision API Key</summary>
+              <div class="mt-2.5 flex gap-2">
+                <input id="gemini-key-input" type="password" placeholder="Paste AIza... key (saved in browser only)" class="flex-1 px-3 py-1.5 rounded-xl bg-[#071510] border border-emerald-500/30 text-xs text-white focus:outline-none focus:border-emerald-400" />
+                <button type="button" onclick="saveGeminiKey()" class="btn-3d px-3 py-1.5 rounded-xl text-xs">Save</button>
+                <button type="button" onclick="clearGeminiKey()" class="px-2.5 py-1.5 rounded-xl bg-emerald-950 border border-emerald-500/20 text-emerald-200 text-xs">Clear</button>
+              </div>
+            </details>
+          </div>
+
+          <button id="identify-photo-btn" onclick="identifyCurrentPhoto()" class="btn-3d w-full py-3 rounded-full text-sm flex items-center justify-center gap-2">
+            Identify Organism Now
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="photo-loader" class="hidden text-center py-10">
+      <div class="w-11 h-11 rounded-full border-4 border-emerald-500/20 border-t-emerald-400 animate-spin mx-auto mb-3"></div>
+      <p id="photo-loader-msg" class="text-sm text-emerald-200/80">Analyzing specimen visual features...</p>
+    </div>
+
+    <div id="photo-result-container"></div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 3: DAILY DISCOVERIES (LIVE SCIENCE & WILDLIFE FEED)                -->
+  <!-- ======================================================================= -->
+  <main id="view-news" class="hidden relative z-10 max-w-6xl mx-auto px-4 pt-9 pb-20">
+    <section class="text-center max-w-3xl mx-auto mb-7">
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 text-amber-300 text-xs font-bold mb-3">Live Science &amp; Field Feed</span>
+      <h1 class="title-3d text-3xl sm:text-5xl font-black mb-2">Daily Biological Discoveries</h1>
+      <p class="text-sm text-emerald-100/75">
+        Track day-to-day research discoveries across animals, plants, microorganisms, and genomics via <strong>Europe PMC</strong> &amp; <strong>PubMed</strong>, plus freshly photographed wildlife worldwide.
+      </p>
+    </section>
+
+    <!-- Sub-Tabs -->
+    <div class="flex flex-wrap items-center justify-center gap-2 mb-5">
+      <button id="news-tab-papers" onclick="setNewsTab('papers')" class="btn-3d px-5 py-2 rounded-full text-xs sm:text-sm">New Science Discoveries</button>
+      <button id="news-tab-wild" onclick="setNewsTab('wild')" class="px-5 py-2 rounded-full text-xs sm:text-sm font-bold bg-emerald-950/90 border border-emerald-500/25 text-emerald-200 hover:bg-emerald-900 transition">Spotted Wild Today</button>
+    </div>
+
+    <!-- Topic Filter Chips (for Papers tab) -->
+    <div id="news-topic-filters" class="flex flex-wrap justify-center gap-2 mb-7">
+      <button onclick="loadScienceNews('all')" data-topic="all" class="news-chip px-3.5 py-1.5 rounded-full text-xs font-bold bg-emerald-500/25 border border-emerald-400/40 text-emerald-100">All Discoveries</button>
+      <button onclick="loadScienceNews('animals')" data-topic="animals" class="news-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/20 text-emerald-200">Animals</button>
+      <button onclick="loadScienceNews('plants')" data-topic="plants" class="news-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/20 text-emerald-200">Plants</button>
+      <button onclick="loadScienceNews('microbes')" data-topic="microbes" class="news-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/20 text-emerald-200">Microorganisms</button>
+      <button onclick="loadScienceNews('fungi')" data-topic="fungi" class="news-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/20 text-emerald-200">Fungi &amp; Marine</button>
+      <button onclick="loadScienceNews('genomics')" data-topic="genomics" class="news-chip px-3.5 py-1.5 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/20 text-emerald-200">Genomics &amp; Biotech</button>
+    </div>
+
+    <div id="news-loader" class="hidden text-center py-12">
+      <div class="w-11 h-11 rounded-full border-4 border-emerald-500/20 border-t-emerald-400 animate-spin mx-auto mb-3"></div>
+      <p class="text-sm text-emerald-200/80">Fetching live discoveries...</p>
+    </div>
+
+    <div id="news-grid" class="grid md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 4: MICROORGANISM DATABASE HUB                                      -->
+  <!-- ======================================================================= -->
+  <main id="view-microbes" class="hidden relative z-10 max-w-6xl mx-auto px-4 pt-9 pb-20">
+    <section class="text-center max-w-3xl mx-auto mb-7">
+      <span class="inline-block px-3 py-1 rounded-full bg-sky-400/15 text-sky-300 text-xs font-bold mb-3">Microbiology &amp; Genomics Database</span>
+      <h1 class="title-3d text-3xl sm:text-5xl font-black mb-2">Microorganism Database Hub</h1>
+      <p class="text-sm text-emerald-100/75">
+        Search any bacterium, archaeon, virus, yeast, or protist for live <strong>NCBI Datasets v2</strong> genome metrics (Mb &amp; GC%), <strong>UniProt</strong> proteomes, <strong>BacDive</strong>, <strong>LPSN</strong>, and recent research papers.
+      </p>
+    </section>
+
+    <!-- Microbe Search Bar -->
+    <form id="microbe-search-form" class="max-w-2xl mx-auto mb-6 flex gap-2">
+      <input id="microbe-search-input" type="text" placeholder="Search any microbe (e.g. Bacillus subtilis, SARS-CoV-2, Thermus aquaticus)..." class="flex-1 px-5 py-3 rounded-full bg-[#0b1c17] border border-sky-400/35 text-sm text-white placeholder-emerald-200/45 focus:outline-none focus:border-sky-300" />
+      <button type="submit" class="btn-3d px-6 py-2.5 rounded-full text-sm">Inspect</button>
+    </form>
+
+    <!-- Active Microbe Live Profile Container -->
+    <div id="microbe-detail-container" class="mb-8"></div>
+
+    <!-- Curated Reference Atlas Filters -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <h2 class="font-display text-xl font-bold text-white">Curated Microorganism Reference Atlas</h2>
+      <div class="flex flex-wrap gap-1.5">
+        <button onclick="renderMicrobeAtlas('all')" data-mcat="all" class="mcat-btn px-3 py-1 rounded-full text-xs font-bold bg-sky-500/25 border border-sky-400/40 text-sky-100">All (16)</button>
+        <button onclick="renderMicrobeAtlas('Bacteria')" data-mcat="Bacteria" class="mcat-btn px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/20 text-emerald-200">Bacteria</button>
+        <button onclick="renderMicrobeAtlas('Archaea')" data-mcat="Archaea" class="mcat-btn px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/20 text-emerald-200">Archaea</button>
+        <button onclick="renderMicrobeAtlas('Viruses')" data-mcat="Viruses" class="mcat-btn px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/20 text-emerald-200">Viruses</button>
+        <button onclick="renderMicrobeAtlas('Microfungi')" data-mcat="Microfungi" class="mcat-btn px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/20 text-emerald-200">Yeasts &amp; Microfungi</button>
+        <button onclick="renderMicrobeAtlas('Protists')" data-mcat="Protists" class="mcat-btn px-3 py-1 rounded-full text-xs font-semibold bg-emerald-950/80 border border-emerald-500/20 text-emerald-200">Protists &amp; Microalgae</button>
+      </div>
+    </div>
+
+    <div id="microbe-atlas-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- VIEW 5: ABOUT & ORIGINS                                                 -->
+  <!-- ======================================================================= -->
+  <main id="view-about" class="hidden relative z-10 max-w-4xl mx-auto px-4 pt-9 pb-20">
+    <div class="card-3d rounded-3xl p-7 sm:p-10">
+      <span class="inline-block px-3 py-1 rounded-full bg-emerald-400/15 text-emerald-300 text-xs font-bold mb-4">About Tattva</span>
+      <h1 class="title-3d text-3xl sm:text-5xl font-black mb-4">Field Biology, Bioacoustics &amp; Genomics</h1>
+      <p class="text-emerald-100/80 leading-relaxed mb-6">
+        <strong>Tattva</strong> unifies real-time biodiversity sightings from <strong>iNaturalist</strong>, field vocalizations from <strong>iNaturalist Sounds &amp; Wikimedia Commons</strong>, encyclopedia profiles from <strong>Wikipedia</strong>, microbiology &amp; genome metrics from <strong>NCBI Entrez / Datasets v2 &amp; UniProt</strong>, and daily peer-reviewed science from <strong>Europe PMC</strong>—all inside one single-file web explorer ready for GitHub Pages.
+      </p>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+        <div class="p-4 rounded-2xl bg-emerald-950/70 border border-emerald-500/20">
+          <h3 class="font-display font-bold text-emerald-300 mb-1">Rank-Free Single Match</h3>
+          <p class="text-xs text-emerald-100/75">Matches strictly by organism name without cluttered rank lists or numbered rankings.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-950/70 border border-emerald-500/20">
+          <h3 class="font-display font-bold text-emerald-300 mb-1">Voice of the Organism</h3>
+          <p class="text-xs text-emerald-100/75">Plays real recorded bird songs, whale calls, frog choruses, and insect acoustics.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-950/70 border border-emerald-500/20">
+          <h3 class="font-display font-bold text-sky-300 mb-1">Microorganism Hub</h3>
+          <p class="text-xs text-emerald-100/75">Live NCBI genome size, GC%, UniProt proteomes, BacDive &amp; LPSN microbiology portals.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-950/70 border border-emerald-500/20">
+          <h3 class="font-display font-bold text-emerald-300 mb-1">Photo ID Scanner</h3>
+          <p class="text-xs text-emerald-100/75">Snap or upload unknown organisms using Gemini 3.8 Flash Vision or client-side MobileNet.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-950/70 border border-emerald-500/20">
+          <h3 class="font-display font-bold text-amber-300 mb-1">Daily Discoveries</h3>
+          <p class="text-xs text-emerald-100/75">Live feed of new animal, plant, fungal, and microbial research papers &amp; daily wild sightings.</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-950/70 border border-emerald-500/20">
+          <h3 class="font-display font-bold text-emerald-300 mb-1">GBIF Animalia &amp; Plantae</h3>
+          <p class="text-xs text-emerald-100/75">Dedicated global backbone verification for animals and plants alongside iNaturalist.</p>
+        </div>
+      </div>
+
+      <!-- About the Creator -->
+      <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-emerald-500/10 via-teal-950/85 to-sky-950/80 border border-emerald-400/30 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-600 text-emerald-950 font-display font-black text-lg flex items-center justify-center shadow-lg shrink-0">
+              SP
+            </div>
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300">Created &amp; Built By</span>
+              <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white leading-tight">Sanketh Poojary</h2>
+            </div>
+          </div>
+          <a href="https://sanketh.tech" target="_blank" rel="noopener" class="px-3.5 py-1.5 rounded-full bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/35 text-xs font-bold text-emerald-200 transition">
+            sanketh.tech &nearr;
+          </a>
+        </div>
+        <p class="text-sm sm:text-base text-emerald-100/85 leading-relaxed mb-3">
+          Hi, I'm <strong>Sanketh Poojary</strong>—a first-year B.Sc. student in <strong>Microbiology, Biochemistry, and Botany (MBB)</strong> at Alva's Degree College (Autonomous), Moodubidire, with a deep passion for <strong>bioinformatics</strong>, sequence analysis, and building practical scientific tools on the web.
+        </p>
+        <p class="text-xs sm:text-sm text-emerald-200/75 leading-relaxed mb-4">
+          I built <strong>Tattva</strong> to unite field biodiversity, bioacoustics, and molecular databases like NCBI and UniProt into one clean, rank-free explorer for students and curious minds—and I'm working toward a career in AI-driven healthcare and computational biology.
+        </p>
+        <div class="flex flex-wrap gap-1.5 text-[11px]">
+          <span class="px-2.5 py-1 rounded-full bg-emerald-950/90 border border-emerald-500/25 text-emerald-200 font-semibold">B.Sc. MBB · Alva's Degree College</span>
+          <span class="px-2.5 py-1 rounded-full bg-sky-950/80 border border-sky-400/25 text-sky-200 font-semibold">Bioinformatics &amp; Sequence Alignment</span>
+          <span class="px-2.5 py-1 rounded-full bg-teal-950/80 border border-teal-400/25 text-teal-200 font-semibold">Python · Biopython · Web Development</span>
+        </div>
+      </div>
+
+      <!-- Upcoming Innovation: Smart Sense Sticker -->
+      <div class="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-amber-500/10 via-emerald-950/85 to-teal-950/90 border border-amber-400/30 mb-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-2.5">
+          <div class="flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Concept &amp; Future Idea · Help Us Build It</span>
+          </div>
+          <button id="support-sticker-btn" onclick="supportSmartSense()" class="px-3.5 py-1.5 rounded-full bg-amber-400/20 hover:bg-amber-400/30 border border-amber-400/40 text-xs font-bold text-amber-200 transition flex items-center gap-1.5">
+            <span id="support-sticker-label">Support This Idea</span>
+            <span id="support-sticker-count" class="px-1.5 py-0.5 rounded-full bg-amber-950/80 text-amber-300 text-[10px]">0</span>
+          </button>
+        </div>
+        <h2 class="font-display text-xl sm:text-2xl font-extrabold text-white mb-2">Smart Sense Sticker</h2>
+        <p class="text-sm sm:text-base text-emerald-100/85 leading-relaxed">
+          Beyond Tattva, we have a new concept we want to build: the <strong>Smart Sense Sticker</strong>—a proposed affordable, dual-zone smart sensor sticker designed to track the freshness, ripening stage, and early spoilage of individual fruits in real time. The goal is to use accessible materials to help farmers, vendors, and households reduce food waste by pairing everyday biology with practical engineering. We haven't built it yet, so share and support this idea to help us take it from concept to reality!
+        </p>
+      </div>
+
+      <!-- Interactive Did You Know Trivia -->
+      <div class="p-5 rounded-2xl bg-gradient-to-r from-emerald-950/90 to-teal-950/80 border border-emerald-400/25">
+        <div class="flex items-center justify-between gap-3 mb-2">
+          <span class="text-xs font-bold uppercase tracking-wider text-amber-300">Did You Know?</span>
+          <button onclick="nextTrivia()" class="px-3 py-1 rounded-full bg-emerald-400/15 hover:bg-emerald-400/25 text-xs font-semibold text-emerald-200 transition">Next Fact &rarr;</button>
+        </div>
+        <p id="trivia-text" class="text-sm sm:text-base text-emerald-50 leading-relaxed"></p>
+      </div>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="relative z-10 border-t border-emerald-500/15 py-6 px-4 text-center text-xs text-emerald-200/55">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+      <p>Tattva — Biodiversity, Microorganism &amp; Bioinformatics Explorer · iNaturalist · NCBI · UniProt · Europe PMC · Wikipedia</p>
+      <div class="flex flex-wrap justify-center items-center gap-4">
+        <button onclick="switchView('discover')" class="hover:text-emerald-300 transition">Discover</button>
+        <button onclick="switchView('photo')" class="hover:text-emerald-300 transition">Photo ID</button>
+        <button onclick="switchView('news')" class="hover:text-emerald-300 transition">Daily News</button>
+        <button onclick="switchView('microbes')" class="hover:text-emerald-300 transition">Microbes</button>
+        <button onclick="openCompareModal()" class="hover:text-emerald-300 transition">Compare</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- DRAWERS & MODALS                                                        -->
+  <!-- ======================================================================= -->
+
+  <!-- Field Notebook Drawer -->
+  <aside id="notebook-drawer" class="fixed inset-y-0 right-0 w-full max-w-md bg-[#081914]/98 backdrop-blur-xl border-l border-emerald-400/25 shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-emerald-500/20 flex items-center justify-between">
+      <div>
+        <h2 class="font-display text-xl font-bold text-white">Field Notebook</h2>
+        <p class="text-xs text-emerald-200/65">Saved specimens, microbes &amp; papers</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="exportNotebook()" class="px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 transition">Export .md</button>
+        <button onclick="toggleNotebook(false)" class="p-2 rounded-full hover:bg-emerald-900/60 text-emerald-200">✕</button>
+      </div>
+    </div>
+    <div id="notebook-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+  </aside>
+
+  <!-- Compare Two Species Modal -->
+  <div id="compare-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d w-full max-w-4xl max-h-[90vh] overflow-y-auto rounded-3xl p-6">
+      <div class="flex items-center justify-between pb-4 border-b border-emerald-500/20 mb-5">
+        <div>
+          <h2 class="font-display text-2xl font-bold text-white">Side-by-Side Comparison</h2>
+          <p class="text-xs text-emerald-200/65">Compare biology, sightings, conservation status &amp; NCBI TaxIDs</p>
+        </div>
+        <button onclick="closeCompareModal()" class="w-9 h-9 rounded-full bg-emerald-950 hover:bg-emerald-900 text-emerald-200 flex items-center justify-center">✕</button>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 mb-5">
+        <div class="flex gap-2">
+          <input id="cmp-input-1" type="text" placeholder="First organism (e.g. Tiger)" class="flex-1 px-4 py-2.5 rounded-full bg-emerald-950/90 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          <button onclick="loadCompareSlot(1)" class="btn-3d px-4 py-2 rounded-full text-xs">Load</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="cmp-input-2" type="text" placeholder="Second organism (e.g. Lion)" class="flex-1 px-4 py-2.5 rounded-full bg-emerald-950/90 border border-emerald-500/25 text-sm text-white focus:outline-none focus:border-emerald-400" />
+          <button onclick="loadCompareSlot(2)" class="btn-3d px-4 py-2 rounded-full text-xs">Load</button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div id="cmp-slot-1" class="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/15 min-h-[220px] flex items-center justify-center text-sm text-emerald-200/50">Enter an organism above for Slot 1</div>
+        <div id="cmp-slot-2" class="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-500/15 min-h-[220px] flex items-center justify-center text-sm text-emerald-200/50">Enter an organism above for Slot 2</div>
+      </div>
+
+      <div id="cmp-diff-box" class="hidden mt-5 p-4 rounded-2xl bg-emerald-900/30 border border-emerald-400/25 text-sm text-emerald-100"></div>
+    </div>
+  </div>
+
+  <!-- AI API Key Settings Modal -->
+  <div id="ai-settings-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="card-3d w-full max-w-md rounded-3xl p-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-display text-xl font-bold text-white">AI Mode API Key</h3>
+        <button type="button" onclick="closeAiSettings()" class="text-emerald-200 hover:text-white">✕</button>
+      </div>
+      <p class="text-xs text-emerald-200/75 leading-relaxed mb-4">
+        AI Mode already pulls live data from <strong>GBIF, iNaturalist, NCBI, UniProt &amp; Europe PMC</strong>. Paste an optional Gemini API key below to enable LLM synthesis + optional Google Search grounding (stored only in your browser's local storage).
+      </p>
+      <label class="block text-xs font-semibold text-emerald-300 mb-1.5">Gemini API Key</label>
+      <input id="ai-modal-key-input" type="password" placeholder="Paste API key (saved locally only)" class="w-full px-4 py-2.5 rounded-xl well-3d text-sm text-white focus:outline-none focus:border-emerald-400 mb-3" />
+      <label class="block text-xs font-semibold text-emerald-300 mb-1.5">Model ID</label>
+      <input id="ai-model-input" type="text" value="gemini-3.8-flash" class="w-full px-4 py-2 rounded-xl well-3d text-xs font-mono text-emerald-200 focus:outline-none focus:border-emerald-400 mb-4" />
+      <div class="flex justify-end gap-2">
+        <button type="button" onclick="clearGeminiKey()" class="px-3.5 py-2 rounded-full text-xs font-semibold well-3d text-emerald-200">Clear Key</button>
+        <button type="button" onclick="saveAiModalKey()" class="btn-3d px-4 py-2 rounded-full text-xs">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC                                                       -->
+  <!-- ======================================================================= -->
+  <script src="js/data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
